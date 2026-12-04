@@ -1,6 +1,6 @@
 # 0015. Optional `BiocCheck`, On by Default
 
-- **Status:** Accepted (amends [ADR-0013](0013-separate-bioccheck-failure-policy.md))
+- **Status:** Accepted (amends [ADR-0010](0010-conditional-tool-installation.md) and [ADR-0013](0013-separate-bioccheck-failure-policy.md))
 - **Date:** 2026-12-03
 - **Deciders:** Levi Waldron
 
@@ -11,6 +11,8 @@ The workflow always runs `BiocCheck` after `R CMD check`. ADR 0013 added `biocch
 ## Decision
 
 Add a boolean input `enable_bioccheck`, default `true`. When `false`, `BiocCheck` is neither installed nor run, and `bioccheck_error_on` is ignored. `R CMD check` and everything after it run as before.
+
+This makes `BiocCheck` a conditionally installed tool, amending ADR 0010's statement that it is always installed. As with `pkgdown` there, the cache is saved only on a primary-key miss, so runs without `BiocCheck` add `-no-bioccheck` to the cache key; otherwise a cache first saved without `BiocCheck` would make every later run reinstall it. The suffix is empty by default, so existing callers keep their cache keys.
 
 `bioccheck_error_on` stays, since it covers the case ADR 0013 was about: keeping the report while one known ERROR is unavoidable.
 

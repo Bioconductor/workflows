@@ -131,7 +131,8 @@ jobs:
           path: /usr/local/lib/R/site-library
           # The "-1-" segment is a manual cache version; bump it to discard all existing caches.
           # INSTALL_PKGDOWN is part of the key because a cache saved by a run without pkgdown is never re-saved.
-          key: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-1-${{ hashFiles('.github/depends.Rds') }}-pkgdown-${{ env.INSTALL_PKGDOWN }}
+          # For the same reason runs without BiocCheck add a suffix; the default key is unchanged (ADR 0015).
+          key: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-1-${{ hashFiles('.github/depends.Rds') }}-pkgdown-${{ env.INSTALL_PKGDOWN }}${{ !inputs.enable_bioccheck && '-no-bioccheck' || '' }}
           restore-keys: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-1-
 
       - name: Install Package Dependencies
