@@ -1,6 +1,6 @@
 # 0010. Install Optional Tools Only When Used
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [ADR-0015](0015-optional-bioccheck.md))
 - **Date:** 2026-10-21
 - **Deciders:** Levi Waldron
 
