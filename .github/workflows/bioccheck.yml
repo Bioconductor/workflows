@@ -3,6 +3,11 @@ name: BiocCheck Rapid Workflow
 on:
   workflow_call:
     inputs:
+      enable_bioccheck:
+        description: 'Run BiocCheck after R CMD check. When false, only R CMD check runs and bioccheck_error_on is ignored.'
+        required: false
+        type: boolean
+        default: true
       enable_pkgdown:
         description: 'Enable pkgdown site build and deployment'
         required: false
@@ -131,6 +136,7 @@ jobs:
 
       - name: Install Package Dependencies
         env:
+          ENABLE_BIOCCHECK: ${{ inputs.enable_bioccheck }}
           ENABLE_CYCLOCOMP: ${{ inputs.enable_cyclocomp }}
           ENABLE_COVERAGE_REPORT: ${{ inputs.enable_coverage_report }}
         shell: Rscript {0}
@@ -138,7 +144,8 @@ jobs:
           options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest", BiocManager::repositories()))
           remotes::install_local(".", dependencies = TRUE, Ncpus = parallel::detectCores())
           # Only install the tools for features that are used in this run.
-          pkgs <- c("rcmdcheck", "BiocCheck")
+          pkgs <- "rcmdcheck"
+          if (Sys.getenv("ENABLE_BIOCCHECK") == "true") pkgs <- c(pkgs, "BiocCheck")
           upload_codecov <- nzchar(Sys.getenv("CODECOV_TOKEN"))
           report_coverage <- Sys.getenv("ENABLE_COVERAGE_REPORT") == "true"
           if (upload_codecov || report_coverage) pkgs <- c(pkgs, "covr")
@@ -204,6 +211,7 @@ jobs:
           print(res)
 
       - name: Run BiocCheck
+        if: inputs.enable_bioccheck == true
         env:
           BIOCCHECK_ERROR_ON: ${{ inputs.bioccheck_error_on }}
         shell: Rscript {0}
