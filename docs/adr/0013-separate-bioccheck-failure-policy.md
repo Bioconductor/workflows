@@ -1,6 +1,6 @@
 # 0013. Separate Failure Policies for `R CMD check` and `BiocCheck`
 
-- **Status:** Accepted (amends [ADR-0003](0003-configurable-rcmdcheck-severity.md))
+- **Status:** Accepted (amends [ADR-0003](0003-configurable-rcmdcheck-severity.md); amended by [ADR-0015](0015-optional-bioccheck.md))
 - **Date:** 2026-10-31
 - **Deciders:** Levi Waldron
 

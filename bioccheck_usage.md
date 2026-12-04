@@ -32,6 +32,10 @@ Set `bioccheck_error_on: 'never'` when a `BiocCheck` ERROR is known and unavoida
 
 The `rcmdcheck_error_on` input was named `error_on` before 2026-11; callers must rename it.
 
+### Turning Off BiocCheck
+
+`BiocCheck` runs by default. Set `enable_bioccheck: false` to run only `R CMD check`, for example in a package that is not intended for Bioconductor or that has already been accepted and whose maintainers do not follow `BiocCheck` advice. `BiocCheck` is then not installed and `bioccheck_error_on` is ignored. To keep the `BiocCheck` report without letting it fail the job, use `bioccheck_error_on: 'never'` instead.
+
 ### Repository Configuration for Optional Features
 
 Even if you use the Workflow Generator, you must perform these one-time repository settings to use optional features:
@@ -118,6 +122,7 @@ Here's a full set of badges for the top of your package's `README.md`. Replace `
 
 | Input / Secret | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `enable_bioccheck` | `boolean` | `true` | Run `BiocCheck` after `R CMD check`. When `false`, only `R CMD check` runs and `bioccheck_error_on` is ignored. |
 | `enable_pkgdown` | `boolean` | `false` | Enable building and deploying `pkgdown` site on release branch pushes. |
 | `enable_cyclocomp` | `boolean` | `false` | Enable cyclomatic complexity analysis via cyclocomp. |
 | `enable_coverage_report` | `boolean` | `false` | Compute test coverage with covr and save an HTML report as the `coverage-report` artifact, without Codecov. |

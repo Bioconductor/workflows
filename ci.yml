@@ -15,6 +15,7 @@ jobs:
     uses: bioconductor/workflows/.github/workflows/bioccheck.yml@main
     with:
       rcmdcheck_error_on: 'warning'
+      enable_bioccheck: true
       bioccheck_error_on: 'error'
       enable_pkgdown: false
     # Required only if you want test coverage via Codecov
