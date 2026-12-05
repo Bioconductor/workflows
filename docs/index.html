@@ -420,7 +420,9 @@
                     name: 'Bioconductor CI',
                     on: {
                         push: { branches: ['devel', 'RELEASE_*'] },
-                        pull_request: { branches: ['devel', 'RELEASE_*'] }
+                        pull_request: { branches: ['devel', 'RELEASE_*'] },
+                        // Manual runs from the Actions tab; see cleanup step 4 below.
+                        workflow_dispatch: null
                     },
                     jobs: {
                         bioccheck: {
@@ -488,6 +490,9 @@
                 
                 // 3. Make sure 'on' is unquoted if js-yaml quoted it (some parsers quote 'on')
                 yamlString = yamlString.replace(/^['"]on['"]:/m, 'on:');
+
+                // 4. Write the bare 'workflow_dispatch:' key that GitHub's docs use, not js-yaml's 'workflow_dispatch: null'
+                yamlString = yamlString.replace(/^(\s+workflow_dispatch): null$/m, '$1:');
 
                 elOutput.textContent = yamlString;
             }
