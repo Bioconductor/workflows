@@ -105,6 +105,12 @@ jobs:
       image: bioconductor/bioconductor_docker:${{ needs.setup.outputs.docker_tag }}
     env:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: 'true'
+      # BiocManager in the Bioconductor container puts the container's binary
+      # repository first in BiocManager::repositories() when one exists. Use it
+      # only in the devel container, where binaries built by r-universe and
+      # load-checked in this image are published; other containers install
+      # Bioconductor packages from source (ADR 0016).
+      BIOCONDUCTOR_USE_CONTAINER_REPOSITORY: ${{ needs.setup.outputs.docker_tag == 'devel' }}
       GITHUB_PAT: ${{ github.token }}
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       # pkgdown is built only on pushes to release branches, so it is installed only then.
@@ -130,6 +136,12 @@ jobs:
           cran_repo <- sprintf("https://packagemanager.posit.co/cran/__linux__/%s/latest", codename)
           cat(sprintf("CRAN_REPO=%s\n", cran_repo), file = Sys.getenv("GITHUB_ENV"), append = TRUE)
           options(repos = c(CRAN = cran_repo, BiocManager::repositories()))
+          bin_repo <- BiocManager::containerRepository()
+          if (length(bin_repo)) {
+            message("Bioconductor binary repository: ", bin_repo, " (packages it does not list install from source)")
+          } else {
+            message("No Bioconductor binary repository; Bioconductor packages install from source")
+          }
           if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
           deps <- remotes::dev_package_deps(".", dependencies = TRUE)
           saveRDS(deps, ".github/depends.Rds")

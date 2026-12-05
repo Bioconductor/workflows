@@ -13,6 +13,8 @@ The container is chosen from the *target* branch of a pull request, or from the 
 
 R package dependencies are cached between runs, keyed on the package's dependency list and the R version.
 
+In the `devel` container, Bioconductor dependencies install as pre-built Linux binaries where [bioconductor.org publishes one](https://seandavi.github.io/bioc-infrastructure/adr/0018-linux-binaries-live-under-a-distro-arch-r-path-container-names-are-aliases.html), which takes seconds instead of minutes for packages with compiled code. Packages without a binary install from source, as do all Bioconductor packages in `RELEASE_X_Y` containers. The *Query R and System Dependencies* step logs which repository is used. CRAN dependencies always come from Posit Package Manager binaries for the container's Ubuntu release.
+
 ## Usage
 
 ### Basic Workflow

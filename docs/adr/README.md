@@ -19,3 +19,4 @@ This directory contains Architecture Decision Records (ADRs) for the `bioconduct
 - [0013. Separate Failure Policies for `R CMD check` and `BiocCheck`](0013-separate-bioccheck-failure-policy.md)
 - [0014. Codecov Test Analytics from the `R CMD check` Run](0014-codecov-test-analytics.md)
 - [0015. Optional `BiocCheck`, On by Default](0015-optional-bioccheck.md)
+- [0016. Bioconductor Binaries in the `devel` Container Only](0016-devel-bioconductor-binaries.md)
