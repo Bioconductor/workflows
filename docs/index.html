@@ -419,8 +419,8 @@
                 const workflowObj = {
                     name: 'Bioconductor CI',
                     on: {
-                        push: { branches: ['devel', 'main', 'master', 'RELEASE_*'] },
-                        pull_request: { branches: ['devel', 'main', 'master', 'RELEASE_*'] }
+                        push: { branches: ['devel', 'RELEASE_*'] },
+                        pull_request: { branches: ['devel', 'RELEASE_*'] }
                     },
                     jobs: {
                         bioccheck: {

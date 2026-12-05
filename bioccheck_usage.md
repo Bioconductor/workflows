@@ -7,7 +7,8 @@ The **BiocCheck Rapid Workflow** runs `R CMD check` and `BiocCheck` inside the o
 The container is chosen from the *target* branch of a pull request, or from the branch that was pushed.
 
 * `RELEASE_X_Y` uses `bioconductor/bioconductor_docker:RELEASE_X_Y`.
-* `devel`, `main`, and `master` use `bioconductor/bioconductor_docker:devel`.
+* `devel` uses `bioconductor/bioconductor_docker:devel`.
+* `main` and `master` also use `devel`, for repositories that have not renamed their default branch. Bioconductor renamed `master` to `devel` in 2023 ([Renaming the Default Branch to Devel](https://blog.bioconductor.org/posts/2023-03-01-transition-to-devel/)), and the [ci.yml](ci.yml) template triggers only on `devel` and `RELEASE_*`, the branches on git.bioconductor.org. To run CI on another branch, add it to the `branches` lists in your copy of `ci.yml`.
 * Any other branch name uses `devel` and logs a warning. For a pull request, the branch the PR comes from does not matter: a PR from `my-fix` into `RELEASE_3_20` uses `RELEASE_3_20`. For a push, a feature branch cut from a release branch still gets `devel`.
 * To use a different container, set the `bioc_version` input (e.g. `RELEASE_3_20`). It overrides the branch name.
 
