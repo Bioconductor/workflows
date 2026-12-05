@@ -20,6 +20,8 @@ R package dependencies are cached between runs, keyed on the package's dependenc
 
 To just run `R CMD check` and `BiocCheck` on commits and PRs, you can copy the [ci.yml](ci.yml) template into `.github/workflows/ci.yml` and no additional configuration is needed. 
 
+The template also has a `workflow_dispatch` trigger, so you can start a run from the repository's **Actions** tab (select **Bioconductor CI**, then **Run workflow**). Use it to pick up a change to `bioccheck.yml`: **Re-run jobs** on a past run reuses the `bioccheck.yml` commit that run started with. A manual run on a `RELEASE_*` branch also rebuilds and deploys the pkgdown site when `enable_pkgdown` is on.
+
 To add additional features like `COVR` and `pkgdown`, or change error sensitivity, you can edit the above file, or use our interactive [Workflow Generator](https://bioconductor.github.io/workflows/).
 
 ### Failure Policies
