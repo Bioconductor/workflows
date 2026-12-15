@@ -344,6 +344,16 @@
                 </label>
             </div>
 
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="opt-allow-missing-suggests">
+                    <div class="label-text-wrapper">
+                        <span>Allow Unavailable Suggests</span>
+                        <span class="help-text">Lets R CMD check run when a package in Suggests cannot be installed, instead of failing at the dependency check. Missing packages are listed in a warning. Use only while a suggested package is unavailable. See <a href="https://github.com/bioconductor/workflows/blob/main/bioccheck_usage.md#suggested-packages-that-cannot-be-installed" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary); text-decoration: none;">usage guide</a>.</span>
+                    </div>
+                </label>
+            </div>
+
             <div class="form-group" style="margin-top: 32px;">
                 <div class="label-text-wrapper" style="margin-bottom: 8px;">
                     <span style="font-weight: 500;">Failure Policy (R CMD check)</span>
@@ -396,13 +406,14 @@
             const elCodecov = document.getElementById('opt-codecov');
             const elCyclocomp = document.getElementById('opt-cyclocomp');
             const elCoverageReport = document.getElementById('opt-coverage-report');
+            const elAllowMissingSuggests = document.getElementById('opt-allow-missing-suggests');
             const elRcmdcheckErrorOn = document.getElementById('opt-rcmdcheck-error-on');
             const elBiocCheckErrorOn = document.getElementById('opt-bioccheck-error-on');
             const elOutput = document.getElementById('yaml-output');
             const btnCopy = document.getElementById('copy-btn');
 
             // Listeners
-            [elBiocCheck, elPkgdown, elCodecov, elCyclocomp, elCoverageReport, elRcmdcheckErrorOn, elBiocCheckErrorOn].forEach(el => {
+            [elBiocCheck, elPkgdown, elCodecov, elCyclocomp, elCoverageReport, elAllowMissingSuggests, elRcmdcheckErrorOn, elBiocCheckErrorOn].forEach(el => {
                 el.addEventListener('change', generateYaml);
             });
 
@@ -412,6 +423,7 @@
                 const hasCodecov = elCodecov.checked;
                 const hasCyclocomp = elCyclocomp.checked;
                 const hasCoverageReport = elCoverageReport.checked;
+                const allowMissingSuggests = elAllowMissingSuggests.checked;
                 const rcmdcheckErrorOn = elRcmdcheckErrorOn.value;
                 const bioccheckErrorOn = elBiocCheckErrorOn.value;
 
@@ -449,6 +461,11 @@
                     workflowObj.jobs.bioccheck.with.bioccheck_error_on = bioccheckErrorOn;
                 } else {
                     workflowObj.jobs.bioccheck.with.enable_bioccheck = false;
+                }
+
+                // Only emitted when on: the default (true) needs no line.
+                if (allowMissingSuggests) {
+                    workflowObj.jobs.bioccheck.with.force_suggests = false;
                 }
 
                 // Add cyclocomp parameter if enabled

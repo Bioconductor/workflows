@@ -39,6 +39,12 @@ The `rcmdcheck_error_on` input was named `error_on` before 2026-11; callers must
 
 `BiocCheck` runs by default. Set `enable_bioccheck: false` to run only `R CMD check`, for example in a package that is not intended for Bioconductor or that has already been accepted and whose maintainers do not follow `BiocCheck` advice. `BiocCheck` is then not installed and `bioccheck_error_on` is ignored. To keep the `BiocCheck` report without letting it fail the job, use `bioccheck_error_on: 'never'` instead.
 
+### Suggested Packages That Cannot Be Installed
+
+By default `R CMD check` fails at "checking package dependencies" when a package in `Suggests` is not installed, and the tests, examples and `BiocCheck` never run. This happens when a suggested package is temporarily missing from the Bioconductor repository the container uses, typically devel early in a release cycle. The install step then logs `Skipping N packages not available: ...`.
+
+Set `force_suggests: false` to let the check run without such packages, as the Bioconductor build system does for a package whose `.BBSoptions` has `CHECKprepend: _R_CHECK_FORCE_SUGGESTS_=0`. The workflow sets `_R_CHECK_FORCE_SUGGESTS_=false` for `R CMD check` and adds a warning annotation to the run listing the suggested packages that were not installed. Code that uses those packages must be conditional, for example on `requireNamespace()`, or the tests, examples or vignettes that use them still fail. Remove the setting once the packages are available again.
+
 ### Repository Configuration for Optional Features
 
 Even if you use the Workflow Generator, you must perform these one-time repository settings to use optional features:
@@ -131,6 +137,7 @@ Here's a full set of badges for the top of your package's `README.md`. Replace `
 | `enable_coverage_report` | `boolean` | `false` | Compute test coverage with covr and save an HTML report as the `coverage-report` artifact, without Codecov. |
 | `rcmdcheck_error_on` | `string` | `"warning"` | `R CMD check` failure policy (`"never"`, `"note"`, `"warning"`, `"error"`). |
 | `bioccheck_error_on` | `string` | `"error"` | `BiocCheck` failure policy (`"error"`, `"never"`). |
+| `force_suggests` | `boolean` | `true` | Require every package in `Suggests` to be installed for `R CMD check`. When `false`, the check runs without suggested packages that cannot be installed and lists them in a warning annotation. See [Suggested Packages That Cannot Be Installed](#suggested-packages-that-cannot-be-installed). |
 | `bioc_version` | `string` | `""` | Optional override for container tag (e.g. `devel`, `RELEASE_3_20`). |
 | `secrets.CODECOV_TOKEN` | secret | `""` | Optional Codecov token (repository or organization global upload token). Uploads coverage, and `testthat` test results for [Test Analytics](#codecov-test-analytics), to Codecov when set. |
 
