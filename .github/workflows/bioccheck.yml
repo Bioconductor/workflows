@@ -33,6 +33,11 @@ on:
         required: false
         type: string
         default: 'error'
+      force_suggests:
+        description: 'Require every package in Suggests to be installed for R CMD check. When false, sets _R_CHECK_FORCE_SUGGESTS_=false so the check runs without suggested packages that cannot be installed.'
+        required: false
+        type: boolean
+        default: true
       bioc_version:
         description: 'Override Bioconductor version/container tag (e.g. devel, RELEASE_3_20). Auto-derived if empty.'
         required: false
@@ -199,12 +204,30 @@ jobs:
           }
           EOF
 
+      # With force_suggests: false, a suggested package that could not be installed
+      # no longer stops the check at "checking package dependencies" (ADR 0016).
       - name: Run R CMD check
         id: rcmdcheck
         env:
           RCMDCHECK_ERROR_ON: ${{ inputs.rcmdcheck_error_on }}
+          _R_CHECK_FORCE_SUGGESTS_: ${{ inputs.force_suggests }}
         shell: Rscript {0}
         run: |
+          # Annotate the run with the suggested packages that are missing, so that
+          # force_suggests: false does not hide them once they become installable.
+          if (identical(Sys.getenv("_R_CHECK_FORCE_SUGGESTS_"), "false")) {
+            suggests <- read.dcf("DESCRIPTION", fields = "Suggests")[1L, "Suggests"]
+            pkgs <- if (is.na(suggests)) character() else
+              sub("\\s*\\(.*$", "", trimws(strsplit(suggests, ",")[[1L]]))
+            pkgs <- pkgs[nzchar(pkgs)]
+            unavailable <- pkgs[!nzchar(vapply(pkgs, function(p) system.file(package = p), character(1)))]
+            if (length(unavailable)) {
+              cat(sprintf(
+                "::warning title=Suggested packages not installed::R CMD check ran with force_suggests: false and without: %s\n",
+                paste(unavailable, collapse = ", ")
+              ))
+            }
+          }
           # Read by the startup hook above. Set here, not from the github.workspace context,
           # which is the host path in container jobs; absolute because tests run in
           # check/<pkg>.Rcheck/tests.
