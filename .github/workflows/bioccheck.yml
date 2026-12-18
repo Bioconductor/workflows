@@ -127,7 +127,7 @@ jobs:
           codename <- gsub("\"", "", codename)
           if (length(codename) != 1L || !nzchar(codename))
             stop("Could not read VERSION_CODENAME from /etc/os-release")
-          cran_repo <- sprintf("https://packagemanager.posit.co/cran/__linux__/%s/latest", codename)
+          cran_repo <- sprintf("https://p3m.dev/cran/__linux__/%s/latest", codename)
           cat(sprintf("CRAN_REPO=%s\n", cran_repo), file = Sys.getenv("GITHUB_ENV"), append = TRUE)
           options(repos = c(CRAN = cran_repo, BiocManager::repositories()))
           if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
