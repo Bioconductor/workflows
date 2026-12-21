@@ -147,7 +147,18 @@ jobs:
           key: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-1-${{ hashFiles('.github/depends.Rds') }}-pkgdown-${{ env.INSTALL_PKGDOWN }}${{ !inputs.enable_bioccheck && '-no-bioccheck' || '' }}
           restore-keys: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-1-
 
+      # remotes::install_local() upgrades outdated dependencies, BiocManager
+      # included, after BiocManager::repositories() has loaded it. Calling
+      # BiocManager again in that R session would fail with "lazy-load database
+      # ... is corrupt", so the tools are installed by a new R process in the
+      # next step.
       - name: Install Package Dependencies
+        shell: Rscript {0}
+        run: |
+          options(repos = c(CRAN = Sys.getenv("CRAN_REPO"), BiocManager::repositories()))
+          remotes::install_local(".", dependencies = TRUE, Ncpus = parallel::detectCores())
+
+      - name: Install Check Tools
         env:
           ENABLE_BIOCCHECK: ${{ inputs.enable_bioccheck }}
           ENABLE_CYCLOCOMP: ${{ inputs.enable_cyclocomp }}
@@ -155,7 +166,6 @@ jobs:
         shell: Rscript {0}
         run: |
           options(repos = c(CRAN = Sys.getenv("CRAN_REPO"), BiocManager::repositories()))
-          remotes::install_local(".", dependencies = TRUE, Ncpus = parallel::detectCores())
           # Only install the tools for features that are used in this run.
           pkgs <- "rcmdcheck"
           if (Sys.getenv("ENABLE_BIOCCHECK") == "true") pkgs <- c(pkgs, "BiocCheck")
