@@ -23,6 +23,11 @@ on:
         required: false
         type: boolean
         default: false
+      coverage_type:
+        description: 'What covr runs to measure coverage (tests, examples, vignettes, all). Only used when coverage is computed.'
+        required: false
+        type: string
+        default: 'tests'
       rcmdcheck_error_on:
         description: 'R CMD check failure policy: fail the job on this severity or worse (never, note, warning, error)'
         required: false
@@ -287,9 +292,13 @@ jobs:
         continue-on-error: true
         env:
           ENABLE_COVERAGE_REPORT: ${{ inputs.enable_coverage_report }}
+          COVERAGE_TYPE: ${{ inputs.coverage_type }}
         shell: Rscript {0}
         run: |
-          cov <- covr::package_coverage()
+          allowed <- c("tests", "examples", "vignettes", "all")
+          coverage_type <- Sys.getenv("COVERAGE_TYPE", unset = "tests")
+          if (!coverage_type %in% allowed) stop("Invalid coverage_type value: '", coverage_type, "'. Must be one of: ", paste(allowed, collapse = ", "))
+          cov <- covr::package_coverage(type = coverage_type)
           print(cov)
           if (nzchar(Sys.getenv("CODECOV_TOKEN"))) {
             covr::to_cobertura(cov, filename = "coverage.xml")

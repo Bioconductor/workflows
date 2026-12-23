@@ -64,7 +64,13 @@ Two independent options, which can be used together. Both skip release branches,
 - **Codecov upload**: pass a `CODECOV_TOKEN` secret (see above). Coverage is uploaded to Codecov, which provides a badge, history and pull request comments.
 - **Coverage report without Codecov**: set `enable_coverage_report: true`. No account or token is needed, and it works on pull requests from forks. The run's summary page shows the total and per-file coverage, and the line-by-line HTML report is saved as the `coverage-report` artifact: download it from the **Artifacts** section at the bottom of the run page and open `index.html`.
 
-Coverage runs the test suite a second time with instrumentation, so either option adds roughly the time of one more test run.
+By default coverage runs the test suite a second time with instrumentation, so either option adds roughly the time of one more test run.
+
+Set `coverage_type` to choose what `covr` runs, for both options: `tests` (the default), `examples`, `vignettes`, or `all` for the three together. With `all`, code that is only exercised by examples or vignettes counts as covered, so the percentage is usually higher, but it says less about what the unit tests check. Consider these costs before using it:
+
+- The examples and vignettes are run again as well as the tests, so the job takes longer.
+- `covr` stops at the first failure, so one failing example or vignette means that no coverage is uploaded or reported for that run. The check itself still passes; the error is in the log of the **Test Coverage** step.
+- Changing the setting shifts the percentage without any change to the code, so Codecov's comparison with earlier commits is misleading until the default branch has been measured with the new setting.
 
 ### Codecov Test Analytics
 
@@ -135,6 +141,7 @@ Here's a full set of badges for the top of your package's `README.md`. Replace `
 | `enable_pkgdown` | `boolean` | `false` | Enable building and deploying `pkgdown` site on release branch pushes. |
 | `enable_cyclocomp` | `boolean` | `false` | Enable cyclomatic complexity analysis via cyclocomp. |
 | `enable_coverage_report` | `boolean` | `false` | Compute test coverage with covr and save an HTML report as the `coverage-report` artifact, without Codecov. |
+| `coverage_type` | `string` | `"tests"` | What `covr` runs to measure coverage (`"tests"`, `"examples"`, `"vignettes"`, `"all"`). Only used when coverage is computed. See [Test Coverage](#test-coverage). |
 | `rcmdcheck_error_on` | `string` | `"warning"` | `R CMD check` failure policy (`"never"`, `"note"`, `"warning"`, `"error"`). |
 | `bioccheck_error_on` | `string` | `"error"` | `BiocCheck` failure policy (`"error"`, `"never"`). |
 | `force_suggests` | `boolean` | `true` | Require every package in `Suggests` to be installed for `R CMD check`. When `false`, the check runs without suggested packages that cannot be installed and lists them in a warning annotation. See [Suggested Packages That Cannot Be Installed](#suggested-packages-that-cannot-be-installed). |

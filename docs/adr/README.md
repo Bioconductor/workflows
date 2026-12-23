@@ -20,3 +20,4 @@ This directory contains Architecture Decision Records (ADRs) for the `bioconduct
 - [0014. Codecov Test Analytics from the `R CMD check` Run](0014-codecov-test-analytics.md)
 - [0015. Optional `BiocCheck`, On by Default](0015-optional-bioccheck.md)
 - [0016. Option to Run `R CMD check` Without Unavailable Suggested Packages](0016-optional-force-suggests.md)
+- [0017. Configurable Coverage Type](0017-configurable-coverage-type.md)
