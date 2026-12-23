@@ -356,6 +356,21 @@
 
             <div class="form-group" style="margin-top: 32px;">
                 <div class="label-text-wrapper" style="margin-bottom: 8px;">
+                    <span style="font-weight: 500;">Coverage Type</span>
+                    <span class="help-text">What covr runs to measure coverage. Used only with Codecov or the coverage report. Anything beyond tests takes longer, and a failing example or vignette means no coverage for that run. See <a href="https://github.com/bioconductor/workflows/blob/main/bioccheck_usage.md#test-coverage" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary); text-decoration: none;">usage guide</a>.</span>
+                </div>
+                <div class="select-wrapper">
+                    <select id="opt-coverage-type">
+                        <option value="tests" selected>tests (Unit tests only)</option>
+                        <option value="examples">examples (Help page examples only)</option>
+                        <option value="vignettes">vignettes (Vignettes only)</option>
+                        <option value="all">all (Tests, examples and vignettes)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="label-text-wrapper" style="margin-bottom: 8px;">
                     <span style="font-weight: 500;">Failure Policy (R CMD check)</span>
                     <span class="help-text">Determines which R CMD check results will cause the workflow to fail.</span>
                 </div>
@@ -406,6 +421,7 @@
             const elCodecov = document.getElementById('opt-codecov');
             const elCyclocomp = document.getElementById('opt-cyclocomp');
             const elCoverageReport = document.getElementById('opt-coverage-report');
+            const elCoverageType = document.getElementById('opt-coverage-type');
             const elAllowMissingSuggests = document.getElementById('opt-allow-missing-suggests');
             const elRcmdcheckErrorOn = document.getElementById('opt-rcmdcheck-error-on');
             const elBiocCheckErrorOn = document.getElementById('opt-bioccheck-error-on');
@@ -413,7 +429,7 @@
             const btnCopy = document.getElementById('copy-btn');
 
             // Listeners
-            [elBiocCheck, elPkgdown, elCodecov, elCyclocomp, elCoverageReport, elAllowMissingSuggests, elRcmdcheckErrorOn, elBiocCheckErrorOn].forEach(el => {
+            [elBiocCheck, elPkgdown, elCodecov, elCyclocomp, elCoverageReport, elCoverageType, elAllowMissingSuggests, elRcmdcheckErrorOn, elBiocCheckErrorOn].forEach(el => {
                 el.addEventListener('change', generateYaml);
             });
 
@@ -423,6 +439,7 @@
                 const hasCodecov = elCodecov.checked;
                 const hasCyclocomp = elCyclocomp.checked;
                 const hasCoverageReport = elCoverageReport.checked;
+                const coverageType = elCoverageType.value;
                 const allowMissingSuggests = elAllowMissingSuggests.checked;
                 const rcmdcheckErrorOn = elRcmdcheckErrorOn.value;
                 const bioccheckErrorOn = elBiocCheckErrorOn.value;
@@ -476,6 +493,13 @@
                 // Add coverage report parameter if enabled
                 if (hasCoverageReport) {
                     workflowObj.jobs.bioccheck.with.enable_coverage_report = true;
+                }
+
+                // The coverage type only applies when coverage is computed, and the default (tests) needs no line.
+                const hasCoverage = hasCodecov || hasCoverageReport;
+                elCoverageType.disabled = !hasCoverage;
+                if (hasCoverage && coverageType !== 'tests') {
+                    workflowObj.jobs.bioccheck.with.coverage_type = coverageType;
                 }
 
                 // If 'with' is empty, remove it to keep yaml clean
